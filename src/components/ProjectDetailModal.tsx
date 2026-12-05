@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bookmark,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Flag,
   GitFork,
@@ -40,6 +41,7 @@ import {
 } from '../lib/catalogEngine';
 import { mergeAndSortCommunityActivities } from '../lib/communityActivity';
 import { subscribeToProjectActivities } from '../lib/firestoreRepo';
+import { DEFAULT_SEARCH_FILTERS, serializeUrlState } from '../lib/urlSync';
 import { sanitizeExternalUrl, ownershipClaimSchema, reportSubmissionSchema } from '../lib/validation';
 import { ProjectCommunityActivity } from './ProjectCommunityActivity';
 import { ProjectGrowthChart } from './ProjectGrowthChart';
@@ -105,6 +107,10 @@ export function ProjectDetailModal({
   const [firestoreActivities, setFirestoreActivities] = useState<ProjectActivityRecord[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<{
+    url: string;
+    copied: boolean;
+  } | null>(null);
 
   useEffect(() => {
     if (!project) return;
@@ -122,6 +128,7 @@ export function ProjectDetailModal({
 
   useEffect(() => {
     setIsFullscreen(false);
+    setShareFeedback(null);
     setActiveActionForm('none');
     setFormFeedback(null);
     setFormError(null);
@@ -170,6 +177,23 @@ export function ProjectDetailModal({
 
   const copy = UI_STRINGS[language].detail;
   const cardCopy = UI_STRINGS[language].card;
+  const shareUrl = new URL(window.location.pathname, window.location.origin);
+  shareUrl.search = serializeUrlState({
+    tab: 'discover',
+    projectSlug: project.slug,
+    filters: DEFAULT_SEARCH_FILTERS,
+  });
+  const shareLink = shareUrl.href;
+  const currentShareFeedback = shareFeedback?.url === shareLink ? shareFeedback : null;
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareLink);
+      setShareFeedback({ url: shareLink, copied: true });
+    } catch {
+      setShareFeedback({ url: shareLink, copied: false });
+    }
+  };
   const missing = detectMissingFields(project);
   const freshness = computeFreshnessState(project.lastSyncedAt);
   const safeDemo = sanitizeExternalUrl(project.liveDemoUrl);
@@ -303,6 +327,34 @@ export function ProjectDetailModal({
         </div>
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain p-4 sm:space-y-8 sm:p-6">
+          <div>
+            <button
+              type="button"
+              onClick={() => void handleCopyShareLink()}
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              <Copy aria-hidden="true" className="h-4 w-4" />
+              {copy.copyShareLink}
+            </button>
+            <p role="status" className="text-sm text-slate-600 empty:hidden dark:text-slate-300">
+              {currentShareFeedback && (
+                <span className="mt-2 block">
+                  {currentShareFeedback.copied ? copy.shareLinkCopied : copy.shareLinkManual}
+                </span>
+              )}
+            </p>
+            {currentShareFeedback && !currentShareFeedback.copied && (
+              <input
+                type="url"
+                aria-label={copy.copyShareLink}
+                readOnly
+                value={shareLink}
+                onFocus={(event) => event.currentTarget.select()}
+                className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              />
+            )}
+          </div>
+
           {/* Concise & Full Description */}
           <div>
             <p className="text-base font-medium text-slate-800 dark:text-slate-200">{tagline}</p>
