@@ -5,7 +5,9 @@ import { rateLimit } from '../../src/lib/apiRateLimit';
 
 // POST /api/github/sync-batch  { "repos": ["owner/repo", ...] }  (max 12)
 export default async function handler(req: Request): Promise<Response> {
-  const limited = rateLimit(req, 20, 60_000);\n  if (limited) return limited;\n  let body: unknown = null;
+  const limited = rateLimit(req, 20, 60_000);
+  if (limited) return limited;
+  let body: unknown = null;
   try {
     body = await req.json();
   } catch {
