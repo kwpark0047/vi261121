@@ -50,25 +50,27 @@ interface HomePageProps {
 
 const PROMOTION_COPY = {
   ko: {
-    headline: '내가 만든 프로젝트를 세상에 소개하세요',
-    description: '혼자 만든 웹 앱부터 AI 도구, 오픈소스까지. W-Vibe에 프로젝트를 등록하고, 공유할 수 있는 소개 페이지로 더 많은 사람에게 알려보세요.',
-    register: '내 프로젝트 등록하기',
-    browse: '다른 프로젝트 둘러보기',
+    eyebrow: 'BUILD · LAUNCH · CONNECT · GROW',
+    headline: '내 프로젝트를\\n더 많은 사람에게 알리는 곳',
+    description: '혼자 만든 웹 앱부터 AI 도구, 오픈소스까지. 바이브포털에서 프로젝트를 알리고, 함께 만든 사람들과 연결되어 더 크게 성장해 보세요.',
+    register: '내 프로젝트 알리기',
+    browse: '프로젝트 둘러보기',
     guideTitle: '프로젝트를 알리는 방법',
     steps: [
       '프로젝트가 해결하는 문제와 주요 기능을 소개하세요.',
       '데모나 GitHub 링크를 추가해 직접 살펴볼 수 있게 하세요.',
-      '등록 후 소개 페이지 주소를 복사해 커뮤니티나 SNS에 공유하세요.',
+      '알린 후 소개 페이지 주소를 복사해 커뮤니티나 SNS에 공유하세요.',
     ],
     explore: '다른 메이커의 프로젝트 찾기',
     spotlight: '프로젝트 쇼케이스',
     spotlightDescription: '새로 등록된 프로젝트부터 주목받는 오픈소스까지 만나보세요.',
   },
   en: {
-    headline: 'Show the world what you built',
-    description: 'From a solo web app to an AI tool or an open-source project, list it on W-Vibe and share its project page with more people.',
-    register: 'List my project',
-    browse: 'Explore other projects',
+    eyebrow: 'BUILD · LAUNCH · CONNECT · GROW',
+    headline: 'A place to share\\nwhat you are building',
+    description: 'From a solo web app to an AI tool or open-source project, tell the world what you made and connect with people who can help it grow.',
+    register: 'Share my project',
+    browse: 'Explore projects',
     guideTitle: 'How to get the word out',
     steps: [
       'Explain what your project solves and what it can do.',
@@ -210,8 +212,11 @@ export function HomePage({
       <section aria-labelledby="promotion-title" className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
         <div className="grid items-center gap-8 rounded-3xl bg-slate-950 px-5 py-8 text-white sm:px-9 sm:py-11 lg:grid-cols-2 lg:gap-12 lg:px-14">
           <div>
+            <p className="mb-4 text-xs font-semibold tracking-[0.22em] text-cyan-300 sm:text-sm">
+              {promotion.eyebrow}
+            </p>
             <h1 id="promotion-title" className="max-w-2xl break-keep text-4xl font-bold leading-tight tracking-tight sm:text-5xl xl:text-6xl">
-              {promotion.headline}
+              {promotion.headline.split('\\n').map((line) => <span key={line} className="block">{line}</span>)}
             </h1>
             <p className="mt-5 max-w-xl break-keep text-base leading-relaxed text-slate-300 sm:text-lg">
               {promotion.description}
