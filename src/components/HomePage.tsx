@@ -210,10 +210,10 @@ export function HomePage({
       <section aria-labelledby="promotion-title" className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
         <div className="grid items-center gap-8 rounded-3xl bg-slate-950 px-5 py-8 text-white sm:px-9 sm:py-11 lg:grid-cols-2 lg:gap-12 lg:px-14">
           <div>
-            <h1 id="promotion-title" className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl xl:text-6xl">
+            <h1 id="promotion-title" className="max-w-2xl break-keep text-4xl font-bold leading-tight tracking-tight sm:text-5xl xl:text-6xl">
               {promotion.headline}
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            <p className="mt-5 max-w-xl break-keep text-base leading-relaxed text-slate-300 sm:text-lg">
               {promotion.description}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
