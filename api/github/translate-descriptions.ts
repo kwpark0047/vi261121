@@ -1,4 +1,5 @@
 import type { AppLanguage } from '../../src/types/vibeatlas';
+import { rateLimit } from '../../src/lib/apiRateLimit';
 
 export const TRANSLATION_TIMEOUT_MS = 15_000;
 export const DEFAULT_TRANSLATION_MODEL = 'gemini-2.0-flash';
@@ -52,6 +53,8 @@ function buildPrompt(targetLanguage: AppLanguage, items: TranslateDescriptionsRe
 }
 
 export default async function handler(req: Request): Promise<Response> {
+  const limited = rateLimit(req, 10, 60_000);
+  if (limited) return limited;
   let body: unknown = null;
   try {
     body = await req.json();

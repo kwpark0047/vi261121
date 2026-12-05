@@ -1,9 +1,12 @@
 import { parseGitHubRepoSlug } from '../../src/lib/validation';
 import { fetchGitHubRepoFromApi, MAX_SYNC_REPOS } from '../../src/lib/githubRepo';
 import type { GitHubRepoMetadata } from '../../src/types/vibeatlas';
+import { rateLimit } from '../../src/lib/apiRateLimit';
 
 // POST /api/github/sync-batch  { "repos": ["owner/repo", ...] }  (max 12)
 export default async function handler(req: Request): Promise<Response> {
+  const limited = rateLimit(req, 20, 60_000);
+  if (limited) return limited;
   let body: unknown = null;
   try {
     body = await req.json();
