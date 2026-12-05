@@ -38,7 +38,8 @@ async function lookupProject(slug: string): Promise<Preview | undefined> {
     if (!response.ok) return seed;
     const rows = await response.json() as QueryRow[];
     const data = rows.find((row) => row.document)?.document?.fields;
-    const name = data?.name?.stringValue?.trim();
+    if (!data) return seed;
+    const name = data.name?.stringValue?.trim();
     if (!name) return seed;
     return {
       name,
