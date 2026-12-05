@@ -1,5 +1,5 @@
-import firebaseConfig from '../../firebase-applet-config.json';
-import { CURATED_SEED_PROJECTS, HERO_IMAGE_PATH } from '../data/seedCatalog';
+import firebaseConfig from '../../firebase-applet-config.json' with { type: 'json' };
+import { CURATED_SEED_PROJECTS, HERO_IMAGE_PATH } from '../data/seedCatalog.js';
 
 const fields = ['name', 'tagline', 'taglineKo', 'thumbnailUrl'] as const;
 type Preview = Pick<(typeof CURATED_SEED_PROJECTS)[number], typeof fields[number]>;
