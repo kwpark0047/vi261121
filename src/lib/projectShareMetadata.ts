@@ -73,17 +73,22 @@ export async function renderProjectShareHtml(indexHtml: string, requestUrl: URL)
   const url = new URL(`/share/${slug}`, requestUrl);
   const title = escapeHtml(project.name);
   const description = escapeHtml(project.taglineKo.trim() || project.tagline.trim());
-  const image = escapeHtml(getImageUrl(project.thumbnailUrl, url.origin));
+  const imageUrl = getImageUrl(project.thumbnailUrl, url.origin);
+  const image = escapeHtml(imageUrl);
   const canonical = escapeHtml(url.href);
   const metadata = `
     <title>${title}</title>
     <meta name="description" content="${description}" />
     <link rel="canonical" href="${canonical}" />
+    <meta property="og:locale" content="ko_KR" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="W-Vibe" />
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
     <meta property="og:image" content="${image}" />
+    <meta property="og:image:secure_url" content="${image}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="${title}" />
     <meta property="og:url" content="${canonical}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
