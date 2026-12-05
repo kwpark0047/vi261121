@@ -11,25 +11,56 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => e
 async function lookupProject(slug: string): Promise<Preview | undefined> {
   const seed = CURATED_SEED_PROJECTS.find((project) => project.slug === slug);
   const { projectId, firestoreDatabaseId, apiKey } = firebaseConfig;
-  const endpoint = new URL(`https://firestore.googleapis.com/v1/projects/${projectId}/databases/${firestoreDatabaseId || '(default)'}/documents:runQuery`);
+  const endpoint = new URL(
+    `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${firestoreDatabaseId || '(default)'}/documents:runQuery`
+  );
   endpoint.searchParams.set('key', apiKey);
   try {
-    const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(3000), body: JSON.stringify({ structuredQuery: { select: { fields: fields.map((fieldPath) => ({ fieldPath })) }, from: [{ collectionId: 'projects' }], where: { fieldFilter: { field: { fieldPath: 'slug' }, op: 'EQUAL', value: { stringValue: slug } } }, limit: 1 } }) });
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(3000),
+      body: JSON.stringify({
+        structuredQuery: {
+          select: { fields: fields.map((fieldPath) => ({ fieldPath })) },
+          from: [{ collectionId: 'projects' }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: 'slug' },
+              op: 'EQUAL',
+              value: { stringValue: slug },
+            },
+          },
+          limit: 1,
+        },
+      }),
+    });
     if (!response.ok) return seed;
     const rows = await response.json() as QueryRow[];
     const data = rows.find((row) => row.document)?.document?.fields;
     if (!data) return seed;
     const name = data.name?.stringValue?.trim();
     if (!name) return seed;
-    return { name, tagline: data.tagline?.stringValue ?? '', taglineKo: data.taglineKo?.stringValue ?? '', thumbnailUrl: data.thumbnailUrl?.stringValue ?? '' };
-  } catch { return seed; }
+    return {
+      name,
+      tagline: data.tagline?.stringValue ?? '',
+      taglineKo: data.taglineKo?.stringValue ?? '',
+      thumbnailUrl: data.thumbnailUrl?.stringValue ?? '',
+    };
+  } catch {
+    return seed;
+  }
 }
 
 function getImageUrl(thumbnail: string, origin: string): string {
   try {
     const image = new URL(thumbnail.trim() || HERO_IMAGE_PATH, origin);
-    if (['https:', 'http:'].includes(image.protocol) && !image.username && !image.password) return image.href;
-  } catch {}
+    if (['https:', 'http:'].includes(image.protocol) && !image.username && !image.password) {
+      return image.href;
+    }
+  } catch {
+    // Older catalog entries can contain invalid image URLs.
+  }
   return new URL(HERO_IMAGE_PATH, origin).href;
 }
 
@@ -41,9 +72,10 @@ export async function renderProjectShareHtml(indexHtml: string, requestUrl: URL)
 
   const url = new URL(`/share/${slug}`, requestUrl);
   const descriptionText = project.taglineKo.trim() || project.tagline.trim();
-  const description = escapeHtml(descriptionText);
   const title = escapeHtml(descriptionText ? `${project.name} — ${descriptionText}` : project.name);
-  const image = escapeHtml(getImageUrl(project.thumbnailUrl, url.origin));
+  const description = escapeHtml(descriptionText);
+  const imageUrl = getImageUrl(project.thumbnailUrl, url.origin);
+  const image = escapeHtml(imageUrl);
   const canonical = escapeHtml(url.href);
   const metadata = `
     <title>${title}</title>
@@ -66,7 +98,7 @@ export async function renderProjectShareHtml(indexHtml: string, requestUrl: URL)
   `;
 
   return indexHtml
-    .replace(/<title>[^<]*<\\/title>/i, '')
-    .replace(/<meta\\s+(?:name="(?:description|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/gi, '')
+    .replace(/<title>[^<]*<\/title>/i, '')
+    .replace(/<meta\s+(?:name="(?:description|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/gi, '')
     .replace('</head>', () => `${metadata}</head>`);
 }
