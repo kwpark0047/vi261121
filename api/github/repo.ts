@@ -4,7 +4,9 @@ import { rateLimit } from '../../src/lib/apiRateLimit';
 
 // GET /api/github/repo?repo=owner/repo | https://github.com/owner/repo
 export default async function handler(req: Request): Promise<Response> {
-  const limited = rateLimit(req, 60, 60_000);\n  if (limited) return limited;\n  const rawRepo = new URL(req.url).searchParams.get('repo') ?? '';
+  const limited = rateLimit(req, 60, 60_000);
+  if (limited) return limited;
+  const rawRepo = new URL(req.url).searchParams.get('repo') ?? '';
   const slug = parseGitHubRepoSlug(rawRepo);
   if (!slug) {
     return Response.json(
