@@ -70,9 +70,7 @@ export async function renderProjectShareHtml(indexHtml: string, requestUrl: URL)
   const project = await lookupProject(slug);
   if (!project) return indexHtml;
 
-  const url = new URL('/', requestUrl);
-  url.searchParams.set('tab', 'discover');
-  url.searchParams.set('project', slug);
+  const url = new URL(`/share/${slug}`, requestUrl);
   const title = escapeHtml(project.name);
   const description = escapeHtml(project.taglineKo.trim() || project.tagline.trim());
   const image = escapeHtml(getImageUrl(project.thumbnailUrl, url.origin));
