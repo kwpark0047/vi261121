@@ -98,6 +98,7 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const navigateTo = (page: string) => {
     if (page === 'admin') setActivePage('admin' as ActivePage);
@@ -122,6 +123,15 @@ export default function App() {
   const [firestoreBookmarks, setFirestoreBookmarks] = useState<Set<string>>(new Set());
   const [userReports, setUserReports] = useState<ProjectReportRecord[]>([]);
   const [userClaims, setUserClaims] = useState<OwnershipClaimRecord[]>([]);
+
+  useEffect(() => {
+    const onUnhandledRejection = (event: PromiseRejectionEvent) => {
+      console.error('Unhandled action error:', event.reason);
+      setActionError(language === 'ko' ? '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' : 'The request failed. Please try again.');
+    };
+    window.addEventListener('unhandledrejection', onUnhandledRejection);
+    return () => window.removeEventListener('unhandledrejection', onUnhandledRejection);
+  }, [language]);
 
   // Theme & Language sync
   useEffect(() => {
@@ -434,6 +444,17 @@ export default function App() {
           <div className="mx-auto mt-3 max-w-7xl px-4 sm:px-6">
             <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
               {authError}
+            </div>
+          </div>
+        )}
+
+        {actionError && (
+          <div className="mx-auto mt-3 max-w-7xl px-4 sm:px-6">
+            <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+              <span>{actionError}</span>
+              <button type="button" className="font-semibold underline" onClick={() => setActionError(null)}>
+                {language === 'ko' ? '닫기' : 'Dismiss'}
+              </button>
             </div>
           </div>
         )}
