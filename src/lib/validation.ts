@@ -147,6 +147,7 @@ export const projectSubmissionSchema = z.object({
   pricingModel: z.enum(['free', 'open_source', 'freemium', 'paid', 'enterprise']),
   liveDemoUrl: z.string().trim().max(500).refine(isSafeHttpUrl, 'Invalid HTTP/HTTPS URL'),
   websiteUrl: z.string().trim().max(500).refine(isSafeHttpUrl, 'Invalid HTTP/HTTPS URL'),
+  thumbnailUrl: z.string().trim().max(500).refine(isSafeHttpUrl, 'Invalid HTTP/HTTPS image URL').optional(),
   githubUrl: z.string().trim().max(500).refine(isSafeHttpUrl, 'Invalid HTTP/HTTPS URL'),
   makerName: z.string().trim().min(1).max(100),
   makerHandle: z.string().trim().max(80).default(''),
@@ -183,6 +184,7 @@ export type SubmitValidationField =
   | 'license'
   | 'liveDemoUrl'
   | 'websiteUrl'
+  | 'thumbnailUrl'
   | 'githubUrl'
   | 'makerName'
   | 'makerHandle';
@@ -200,6 +202,7 @@ const FIELD_ERROR_COPY: Record<'ko' | 'en', Record<SubmitValidationField, string
     license: '라이선스를 입력하세요 (예: MIT, Apache-2.0, Unknown).',
     liveDemoUrl: '올바른 http:// 또는 https:// 라이브 데모 URL 형식을 입력하세요.',
     websiteUrl: '올바른 http:// 또는 https:// 공식 웹사이트 URL 형식을 입력하세요.',
+    thumbnailUrl: '올바른 http:// 또는 https:// 대표 이미지 URL을 입력하세요.',
     githubUrl: '올바른 http:// 또는 https:// GitHub URL 형식을 입력하세요.',
     makerName: '메이커 또는 팀 이름을 입력하세요.',
     makerHandle: '메이커 핸들은 80자 이하로 입력하세요.',
@@ -216,6 +219,7 @@ const FIELD_ERROR_COPY: Record<'ko' | 'en', Record<SubmitValidationField, string
     license: 'License is required (e.g. MIT, Apache-2.0, Unknown).',
     liveDemoUrl: 'Enter a valid http:// or https:// Live Demo URL.',
     websiteUrl: 'Enter a valid http:// or https:// Website URL.',
+    thumbnailUrl: 'Enter a valid http:// or https:// cover image URL.',
     githubUrl: 'Enter a valid http:// or https:// GitHub URL.',
     makerName: 'Maker or team name is required.',
     makerHandle: 'Maker handle must be 80 characters or fewer.',

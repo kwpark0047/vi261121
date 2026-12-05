@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { parseGitHubRepoSlug } from './src/lib/validation.ts';
 import { fetchGitHubRepoFromApi } from './src/lib/githubRepo.ts';
 import type { GitHubRepoMetadata } from './src/types/vibeatlas.ts';
+import { GET as projectShareHandler } from './api/project-share.ts';
 import topStarredHandler from './api/github/top-starred.ts';
 import translateDescriptionsHandler from './api/github/translate-descriptions.ts';
 
@@ -48,7 +49,7 @@ async function collectRequestBody(req: ExpressRequest): Promise<Uint8Array | und
 function proxyToEdgeHandler(handler: EdgeHandler) {
   return async (req: ExpressRequest, res: ExpressResponse): Promise<void> => {
     try {
-      const url = new URL(req.originalUrl ?? req.url ?? '/', 'http://localhost');
+      const url = new URL(req.originalUrl ?? req.url ?? '/', `${req.protocol}://${req.get('host') ?? 'localhost'}`);
       const init: RequestInit = {
         method: req.method ?? 'GET',
         headers: httpHeadersToRecord(req.headers),
@@ -68,6 +69,7 @@ function proxyToEdgeHandler(handler: EdgeHandler) {
 }
 
 const edgeRoutes: Array<{ path: string; handler: EdgeHandler }> = [
+  { path: '/share/:slug', handler: projectShareHandler },
   { path: '/api/github/top-starred', handler: topStarredHandler },
   { path: '/api/github/translate-descriptions', handler: translateDescriptionsHandler },
 ];

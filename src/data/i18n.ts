@@ -210,6 +210,7 @@ export const UI_STRINGS: Record<
       pricingLabel: string;
       liveDemoLabel: string;
       websiteLabel: string;
+      thumbnailUrlLabel: string;
       githubUrlLabel: string;
       makerNameLabel: string;
       makerHandleLabel: string;
@@ -521,6 +522,7 @@ export const UI_STRINGS: Record<
       pricingLabel: '가격 모델',
       liveDemoLabel: '라이브 데모 URL (https://)',
       websiteLabel: '공식 웹사이트 URL (https://)',
+      thumbnailUrlLabel: '대표 이미지 URL (선택)',
       githubUrlLabel: 'GitHub URL (https://)',
       makerNameLabel: '메이커 / 팀 이름 *',
       makerHandleLabel: '메이커 핸들 (예: @handle)',
@@ -831,6 +833,7 @@ export const UI_STRINGS: Record<
       pricingLabel: 'Pricing Model',
       liveDemoLabel: 'Live Demo URL (https://)',
       websiteLabel: 'Official Website URL (https://)',
+      thumbnailUrlLabel: 'Cover image URL (optional)',
       githubUrlLabel: 'GitHub URL (https://)',
       makerNameLabel: 'Maker / Team Name *',
       makerHandleLabel: 'Maker Handle (e.g. @handle)',
