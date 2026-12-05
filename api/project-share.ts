@@ -1,4 +1,4 @@
-import { renderProjectShareHtml } from '../src/lib/projectShareMetadata';
+import { renderProjectShareHtml } from '../src/lib/projectShareMetadata.js';
 
 export async function GET(request: Request): Promise<Response> {
   const requestUrl = new URL(request.url);
