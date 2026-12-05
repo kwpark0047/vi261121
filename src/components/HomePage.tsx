@@ -48,6 +48,39 @@ interface HomePageProps {
   onSubscribeNewsletter: (email: string) => Promise<void>;
 }
 
+const PROMOTION_COPY = {
+  ko: {
+    headline: '내가 만든 프로젝트를 세상에 소개하세요',
+    description: '혼자 만든 웹 앱부터 AI 도구, 오픈소스까지. W-Vibe에 프로젝트를 등록하고, 공유할 수 있는 소개 페이지로 더 많은 사람에게 알려보세요.',
+    register: '내 프로젝트 등록하기',
+    browse: '다른 프로젝트 둘러보기',
+    guideTitle: '프로젝트를 알리는 방법',
+    steps: [
+      '프로젝트가 해결하는 문제와 주요 기능을 소개하세요.',
+      '데모나 GitHub 링크를 추가해 직접 살펴볼 수 있게 하세요.',
+      '등록 후 소개 페이지 주소를 복사해 커뮤니티나 SNS에 공유하세요.',
+    ],
+    explore: '다른 메이커의 프로젝트 찾기',
+    spotlight: '프로젝트 쇼케이스',
+    spotlightDescription: '새로 등록된 프로젝트부터 주목받는 오픈소스까지 만나보세요.',
+  },
+  en: {
+    headline: 'Show the world what you built',
+    description: 'From a solo web app to an AI tool or an open-source project, list it on W-Vibe and share its project page with more people.',
+    register: 'List my project',
+    browse: 'Explore other projects',
+    guideTitle: 'How to get the word out',
+    steps: [
+      'Explain what your project solves and what it can do.',
+      'Add a demo or GitHub link so people can try it or explore the code.',
+      'Once listed, copy your project page URL and share it in communities or on social media.',
+    ],
+    explore: 'Find projects by other makers',
+    spotlight: 'Project showcase',
+    spotlightDescription: 'Meet newly listed projects and explore trending open-source work.',
+  },
+} as const;
+
 type SpotlightTab = 'trending' | 'new' | 'oss';
 
 export function HomePage({
@@ -68,11 +101,12 @@ export function HomePage({
 }: HomePageProps) {
   const [heroQuery, setHeroQuery] = useState('');
   const [heroImgFailed, setHeroImgFailed] = useState(false);
-  const [spotlightTab, setSpotlightTab] = useState<SpotlightTab>('trending');
+  const [spotlightTab, setSpotlightTab] = useState<SpotlightTab>('new');
   const [newsletterEmail, setNewsletterEmail] = useState(user?.email ?? '');
   const [newsletterMsg, setNewsletterMsg] = useState<string | null>(null);
   const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
 
+  const promotion = PROMOTION_COPY[language];
   const heroCopy = UI_STRINGS[language].hero;
   const homeCopy = UI_STRINGS[language].home;
   const typeLabels = CONTENT_TYPE_LABELS[language];
@@ -95,7 +129,10 @@ export function HomePage({
 
   const spotlightProjects = useMemo(() => {
     if (spotlightTab === 'new') {
-      return sortProjects(projects, 'recently_added', '').slice(0, 3);
+      const recent = sortProjects(projects, 'recently_added', '');
+      const community = recent.filter((project) => !project.isCuratedSeed);
+      const curated = recent.filter((project) => project.isCuratedSeed);
+      return [...community, ...curated].slice(0, 3);
     }
     if (spotlightTab === 'oss') {
       const ossOnly = projects.filter(
@@ -169,154 +206,169 @@ export function HomePage({
   };
 
   return (
-    <div className="space-y-14 pb-16">
-      {/* Hero Section */}
-      <section className="border-b border-slate-200 bg-white py-10 lg:py-14 dark:border-slate-800 dark:bg-slate-900/40">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-8 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="flex flex-col justify-center lg:col-span-7">
-            <p className="text-xs font-semibold tracking-wide text-blue-700 dark:text-blue-400">
-              {heroCopy.kicker}
-            </p>
-            <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem] dark:text-white">
-              {heroCopy.headline}
+    <div className="space-y-8 pb-16 sm:space-y-12">
+      <section aria-labelledby="promotion-title" className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
+        <div className="grid items-center gap-8 rounded-3xl bg-slate-950 px-5 py-8 text-white sm:px-9 sm:py-11 lg:grid-cols-2 lg:gap-12 lg:px-14">
+          <div>
+            <h1 id="promotion-title" className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl xl:text-6xl">
+              {promotion.headline}
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
-              {heroCopy.subheadline}
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              {promotion.description}
             </p>
-
-            {/* Universal Search Input with Instant Suggestions */}
-            <form onSubmit={handleHeroSubmit} className="relative mt-6 max-w-2xl">
-              <div className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white p-1.5 shadow-sm focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-950">
-                <Search className="ml-2.5 h-5 w-5 shrink-0 text-slate-400" />
-                <input
-                  type="search"
-                  value={heroQuery}
-                  onChange={(e) => setHeroQuery(e.target.value)}
-                  placeholder={heroCopy.searchPlaceholder}
-                  aria-label={heroCopy.searchPlaceholder}
-                  className="w-full bg-transparent px-2 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
-                />
-                <VoiceSearchButton
-                  language={language}
-                  isListening={voiceSearch.isListening}
-                  onClick={voiceSearch.toggle}
-                />
-                <button
-                  type="submit"
-                  className="shrink-0 whitespace-nowrap rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
-                >
-                  {heroCopy.searchButton}
-                </button>
-              </div>
-
-              <VoiceSearchFeedback
-                language={language}
-                status={voiceSearch.status}
-                errorCode={voiceSearch.errorCode}
-                interimTranscript={voiceSearch.interimTranscript}
-                onStop={voiceSearch.stop}
-                onDismissError={voiceSearch.clearError}
-              />
-
-              {suggestions.length > 0 && (
-                <div
-                  role="listbox"
-                  aria-label="Search suggestions"
-                  className="absolute left-0 right-0 top-full z-20 mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900"
-                >
-                  {suggestions.map((sug) => {
-                    const match = projects.find((p) => p.id === sug.id);
-                    return (
-                      <button
-                        key={sug.id}
-                        type="button"
-                        onClick={() => {
-                          setHeroQuery('');
-                          if (match) onOpenDetail(match);
-                        }}
-                        className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5 text-left last:border-b-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/70"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-slate-900 dark:text-white">
-                            {sug.name}
-                          </p>
-                          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                            {sug.subtitle}
-                          </p>
-                        </div>
-                        <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
-                          {typeLabels[sug.contentType]}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </form>
-
-            {/* Quick Content Type Shortcuts */}
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                {heroCopy.quickBrowseLabel}:
-              </span>
-              {quickTypes.map((typeId) => (
-                <button
-                  key={typeId}
-                  type="button"
-                  onClick={() => onSearchAndDiscover({ type: typeId, page: 1 })}
-                  className="shrink-0 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:bg-blue-950/60"
-                >
-                  {typeLabels[typeId]}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {heroCopy.verifiedMetricNote}
-              </p>
+            <div className="mt-7 flex flex-wrap gap-3">
               <button
                 type="button"
-                disabled={isSyncingBatch}
-                onClick={onSyncAllGithub}
-                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
+                onClick={() => onNavigate('submit')}
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${isSyncingBatch ? 'animate-spin' : ''}`} />
-                <span>
-                  {isSyncingBatch ? homeCopy.syncingGithub : homeCopy.syncAllLiveGithub}
-                </span>
+                {promotion.register}
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onSearchAndDiscover({ page: 1 })}
+                className="min-h-12 rounded-xl border border-slate-500 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                {promotion.browse}
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="h-full min-h-[260px] overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
-              {!heroImgFailed ? (
-                <img
-                  src={HERO_IMAGE_PATH}
-                  alt="W-Vibe maker studio showcase"
-                  referrerPolicy="no-referrer"
-                  onError={() => setHeroImgFailed(true)}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full min-h-[260px] flex-col justify-center bg-gradient-to-br from-slate-100 to-blue-50 p-6 dark:from-slate-900 dark:to-slate-950">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                    W-Vibe Global Index
-                  </p>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                    Web Apps · MCP Servers · AI Skills · Open Source
-                  </p>
-                </div>
-              )}
+          <div className="overflow-hidden rounded-2xl border border-white/15 bg-slate-900">
+            {!heroImgFailed && (
+              <img
+                src={HERO_IMAGE_PATH}
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={() => setHeroImgFailed(true)}
+                className="h-28 w-full object-cover sm:h-40"
+              />
+            )}
+            <div className="p-5 sm:p-6">
+              <h2 className="text-lg font-bold text-white">{promotion.guideTitle}</h2>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-300 marker:font-semibold marker:text-cyan-300">
+                {promotion.steps.map((step) => <li key={step} className="pl-1">{step}</li>)}
+              </ol>
             </div>
           </div>
         </div>
       </section>
 
+      <section aria-labelledby="project-search-title" className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+          <h2 id="project-search-title" className="text-xl font-bold">{promotion.explore}</h2>
+        {/* Universal Search Input with Instant Suggestions */}
+        <form onSubmit={handleHeroSubmit} className="relative mt-4 max-w-2xl">
+          <div className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white p-1.5 shadow-sm focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15 dark:border-slate-700 dark:bg-slate-950">
+            <Search className="ml-2.5 h-5 w-5 shrink-0 text-slate-400" />
+            <input
+              type="search"
+              value={heroQuery}
+              onChange={(e) => setHeroQuery(e.target.value)}
+              placeholder={heroCopy.searchPlaceholder}
+              aria-label={heroCopy.searchPlaceholder}
+              className="w-full min-w-0 bg-transparent px-2 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
+            />
+            <VoiceSearchButton
+              language={language}
+              isListening={voiceSearch.isListening}
+              onClick={voiceSearch.toggle}
+            />
+            <button
+              type="submit"
+              className="shrink-0 whitespace-nowrap rounded-lg bg-blue-700 px-3 py-2.5 text-sm sm:px-5 font-semibold text-white transition-colors hover:bg-blue-800"
+            >
+              {heroCopy.searchButton}
+            </button>
+          </div>
+
+          <VoiceSearchFeedback
+            language={language}
+            status={voiceSearch.status}
+            errorCode={voiceSearch.errorCode}
+            interimTranscript={voiceSearch.interimTranscript}
+            onStop={voiceSearch.stop}
+            onDismissError={voiceSearch.clearError}
+          />
+
+          {suggestions.length > 0 && (
+            <div
+              role="listbox"
+              aria-label="Search suggestions"
+              className="absolute left-0 right-0 top-full z-20 mt-1.5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900"
+            >
+              {suggestions.map((sug) => {
+                const match = projects.find((p) => p.id === sug.id);
+                return (
+                  <button
+                    key={sug.id}
+                    type="button"
+                    onClick={() => {
+                      setHeroQuery('');
+                      if (match) onOpenDetail(match);
+                    }}
+                    className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5 text-left last:border-b-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/70"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-slate-900 dark:text-white">
+                        {sug.name}
+                      </p>
+                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                        {sug.subtitle}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
+                      {typeLabels[sug.contentType]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </form>
+
+        {/* Quick Content Type Shortcuts */}
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {heroCopy.quickBrowseLabel}
+          </span>
+          {quickTypes.map((typeId) => (
+            <button
+              key={typeId}
+              type="button"
+              onClick={() => onSearchAndDiscover({ type: typeId, page: 1 })}
+              className="shrink-0 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-800 dark:hover:bg-blue-950/60"
+            >
+              {typeLabels[typeId]}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {heroCopy.verifiedMetricNote}
+          </p>
+          <button
+            type="button"
+            disabled={isSyncingBatch}
+            onClick={onSyncAllGithub}
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isSyncingBatch ? 'animate-spin' : ''}`} />
+            <span>
+              {isSyncingBatch ? homeCopy.syncingGithub : homeCopy.syncAllLiveGithub}
+            </span>
+          </button>
+        </div>
+        </div>
+      </section>
+
       {/* Section 1: Trending / Newly Launched / Rising OSS */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{promotion.spotlight}</h2>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{promotion.spotlightDescription}</p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <div
             role="tablist"
             aria-label="Discovery spotlight tabs"
@@ -604,7 +656,7 @@ export function HomePage({
               onClick={() => onNavigate('submit')}
               className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
             >
-              <span>{homeCopy.submitCtaButton}</span>
+              <span>{promotion.register}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
