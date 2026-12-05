@@ -101,6 +101,7 @@ export default function App() {
   const navigateTo = (page: string) => {
     if (page === 'admin') setActivePage('admin' as ActivePage);
     else setActivePage(page as ActivePage);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const [firestoreProjects, setFirestoreProjects] = useState<CatalogProject[]>([]);
