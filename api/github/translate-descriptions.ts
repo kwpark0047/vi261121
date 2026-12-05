@@ -53,7 +53,7 @@ function buildPrompt(targetLanguage: AppLanguage, items: TranslateDescriptionsRe
 }
 
 export default async function handler(req: Request): Promise<Response> {
-  const limited = rateLimit(req, 10, 60_000);
+  const limited = await rateLimit(req, 10, 60_000);
   if (limited) return limited;
   let body: unknown = null;
   try {
