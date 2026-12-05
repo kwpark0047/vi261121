@@ -40,7 +40,8 @@ function extractJson(text: string): unknown {
 }
 
 function buildPrompt(targetLanguage: AppLanguage, items: TranslateDescriptionsRequest['items']): string {
-  const lines = items.map((item) => `${item.id}: ${item.text}`).join('\n');
+  const lines = items.map((item) => `${item.id}: ${item.text}`).join('
+');
   return [
     `You translate GitHub repository descriptions for display in a product directory.`,
     `Translate every description into ${targetLanguage}.`,
@@ -49,11 +50,14 @@ function buildPrompt(targetLanguage: AppLanguage, items: TranslateDescriptionsRe
     'No commentary, no markdown fences.',
     '',
     lines,
-  ].join('\n');
+  ].join('
+');
 }
 
 export default async function handler(req: Request): Promise<Response> {
-  const limited = rateLimit(req, 10, 60_000);\n  if (limited) return limited;\n  let body: unknown = null;
+  const limited = rateLimit(req, 10, 60_000);
+  if (limited) return limited;
+  let body: unknown = null;
   try {
     body = await req.json();
   } catch {
@@ -169,7 +173,8 @@ export default async function handler(req: Request): Promise<Response> {
         const p = asRecord(part);
         return p && typeof p.text === 'string' ? p.text : '';
       })
-      .join('\n');
+      .join('
+');
   } catch {
     text = '';
   }
