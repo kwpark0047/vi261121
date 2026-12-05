@@ -29,6 +29,7 @@ export interface SubmitProjectDraftFields {
   pricingModel: PricingModel;
   liveDemoUrl: string;
   websiteUrl: string;
+  thumbnailUrl: string;
   githubUrl: string;
   makerName: string;
   makerHandle: string;
@@ -53,6 +54,7 @@ export const DEFAULT_SUBMIT_DRAFT_FIELDS: SubmitProjectDraftFields = {
   pricingModel: 'open_source',
   liveDemoUrl: '',
   websiteUrl: '',
+  thumbnailUrl: '',
   githubUrl: '',
   makerName: '',
   makerHandle: '',
@@ -115,6 +117,7 @@ const draftFieldsSchema = z.object({
   pricingModel: z.enum(['free', 'open_source', 'freemium', 'paid', 'enterprise']),
   liveDemoUrl: z.string().max(500),
   websiteUrl: z.string().max(500),
+  thumbnailUrl: z.string().max(500).default(''),
   githubUrl: z.string().max(500),
   makerName: z.string().max(120),
   makerHandle: z.string().max(120),
