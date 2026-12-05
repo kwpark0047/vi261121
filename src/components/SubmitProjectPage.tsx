@@ -73,6 +73,7 @@ const FIELD_ELEMENT_IDS: Record<SubmitValidationField, string> = {
   techStack: 'sub-stack',
   liveDemoUrl: 'sub-demo',
   websiteUrl: 'sub-web',
+  thumbnailUrl: 'sub-thumbnail',
   githubUrl: 'sub-gh',
   makerName: 'sub-maker',
   makerHandle: 'sub-handle',
@@ -91,6 +92,7 @@ const FIELD_KEY_TO_ERROR_KEY: Partial<Record<keyof SubmitProjectDraftFields, Sub
     license: 'license',
     liveDemoUrl: 'liveDemoUrl',
     websiteUrl: 'websiteUrl',
+    thumbnailUrl: 'thumbnailUrl',
     githubUrl: 'githubUrl',
     makerName: 'makerName',
     makerHandle: 'makerHandle',
@@ -320,6 +322,7 @@ export function SubmitProjectPage({
       pricingModel: formState.pricingModel,
       liveDemoUrl: formState.liveDemoUrl,
       websiteUrl: formState.websiteUrl,
+      thumbnailUrl: formState.thumbnailUrl,
       githubUrl: formState.githubUrl,
       makerName: formState.makerName,
       makerHandle: formState.makerHandle,
@@ -384,7 +387,7 @@ export function SubmitProjectPage({
         websiteUrl: validData.websiteUrl,
         githubRepo: ghSlug,
         githubUrl: validData.githubUrl,
-        thumbnailUrl: '',
+        thumbnailUrl: validData.thumbnailUrl ?? '',
         makerName: validData.makerName,
         makerHandle: validData.makerHandle,
         githubStars: ghMeta ? ghMeta.stars : 0,
@@ -851,6 +854,26 @@ export function SubmitProjectPage({
               </p>
             )}
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="sub-thumbnail" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+            {copy.thumbnailUrlLabel}
+          </label>
+          <input
+            id="sub-thumbnail"
+            type="url"
+            value={formState.thumbnailUrl}
+            onChange={(event) => updateField('thumbnailUrl', event.target.value)}
+            aria-invalid={Boolean(fieldErrors.thumbnailUrl)}
+            aria-describedby={fieldErrors.thumbnailUrl ? 'sub-thumbnail-error' : undefined}
+            className={inputClass('thumbnailUrl', 'text-xs')}
+          />
+          {fieldErrors.thumbnailUrl && (
+            <p id="sub-thumbnail-error" role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              {fieldErrors.thumbnailUrl}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
