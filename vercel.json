@@ -1,19 +1,7 @@
 {
-  "functions": {
-    "api/project-share.ts": {
-      "includeFiles": "dist/index.html"
-    }
-  },
   "rewrites": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "project",
-          "value": "(?<slug>.+)"
-        }
-      ],
+      "source": "/share/:slug",
       "destination": "/api/project-share?project=:slug"
     },
     {
