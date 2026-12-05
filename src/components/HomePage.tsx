@@ -51,7 +51,7 @@ interface HomePageProps {
 const PROMOTION_COPY = {
   ko: {
     eyebrow: 'BUILD · LAUNCH · CONNECT · GROW',
-    headline: '내 프로젝트를\\n더 많은 사람에게 알리는 곳',
+    headline: '내 프로젝트를\n더 많은 사람에게 알리는 곳',
     description: '혼자 만든 웹 앱부터 AI 도구, 오픈소스까지. 바이브포털에서 프로젝트를 알리고, 함께 만든 사람들과 연결되어 더 크게 성장해 보세요.',
     register: '내 프로젝트 알리기',
     browse: '프로젝트 둘러보기',
@@ -67,7 +67,7 @@ const PROMOTION_COPY = {
   },
   en: {
     eyebrow: 'BUILD · LAUNCH · CONNECT · GROW',
-    headline: 'A place to share\\nwhat you are building',
+    headline: 'A place to share\nwhat you are building',
     description: 'From a solo web app to an AI tool or open-source project, tell the world what you made and connect with people who can help it grow.',
     register: 'Share my project',
     browse: 'Explore projects',
@@ -216,7 +216,7 @@ export function HomePage({
               {promotion.eyebrow}
             </p>
             <h1 id="promotion-title" className="max-w-2xl break-keep text-4xl font-bold leading-tight tracking-tight sm:text-5xl xl:text-6xl">
-              {promotion.headline.split('\\n').map((line) => <span key={line} className="block">{line}</span>)}
+              {promotion.headline.split('\n').map((line) => <span key={line} className="block">{line}</span>)}
             </h1>
             <p className="mt-5 max-w-xl break-keep text-base leading-relaxed text-slate-300 sm:text-lg">
               {promotion.description}
