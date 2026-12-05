@@ -41,7 +41,6 @@ import {
 } from '../lib/catalogEngine';
 import { mergeAndSortCommunityActivities } from '../lib/communityActivity';
 import { subscribeToProjectActivities } from '../lib/firestoreRepo';
-import { DEFAULT_SEARCH_FILTERS, serializeUrlState } from '../lib/urlSync';
 import { sanitizeExternalUrl, ownershipClaimSchema, reportSubmissionSchema } from '../lib/validation';
 import { ProjectCommunityActivity } from './ProjectCommunityActivity';
 import { ProjectGrowthChart } from './ProjectGrowthChart';
@@ -177,13 +176,10 @@ export function ProjectDetailModal({
 
   const copy = UI_STRINGS[language].detail;
   const cardCopy = UI_STRINGS[language].card;
-  const shareUrl = new URL(window.location.pathname, window.location.origin);
-  shareUrl.search = serializeUrlState({
-    tab: 'discover',
-    projectSlug: project.slug,
-    filters: DEFAULT_SEARCH_FILTERS,
-  });
-  const shareLink = shareUrl.href;
+  const shareLink = new URL(
+    `/share/${encodeURIComponent(project.slug)}`,
+    window.location.origin
+  ).href;
   const currentShareFeedback = shareFeedback?.url === shareLink ? shareFeedback : null;
 
   const handleCopyShareLink = async () => {
