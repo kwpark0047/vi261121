@@ -45,8 +45,24 @@ service cloud.firestore {
       return val is string && val.size() <= 500 && (val == '' || val.matches('^https?://.+'));
     }
 
+    function isValidStringAt(arr, index) {
+      return arr.size() <= index || (arr[index] is string && arr[index].size() <= 120);
+    }
+
     function isValidStringArray(arr, maxLen) {
-      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+      return arr is list && arr.size() <= maxLen &&
+        isValidStringAt(arr, 0) &&
+        isValidStringAt(arr, 1) &&
+        isValidStringAt(arr, 2) &&
+        isValidStringAt(arr, 3) &&
+        isValidStringAt(arr, 4) &&
+        isValidStringAt(arr, 5) &&
+        isValidStringAt(arr, 6) &&
+        isValidStringAt(arr, 7) &&
+        isValidStringAt(arr, 8) &&
+        isValidStringAt(arr, 9) &&
+        isValidStringAt(arr, 10) &&
+        isValidStringAt(arr, 11);
     }
 
     function isValidProjectShape(data) {
