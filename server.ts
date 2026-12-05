@@ -7,8 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseGitHubRepoSlug } from './src/lib/validation.ts';
 import { fetchGitHubRepoFromApi } from './src/lib/githubRepo.ts';
-import { renderProjectShareHtml } from './src/lib/projectShareMetadata.ts';
 import type { GitHubRepoMetadata } from './src/types/vibeatlas.ts';
+import { GET as projectShareHandler } from './api/project-share.ts';
 import topStarredHandler from './api/github/top-starred.ts';
 import translateDescriptionsHandler from './api/github/translate-descriptions.ts';
 
@@ -49,7 +49,7 @@ async function collectRequestBody(req: ExpressRequest): Promise<Uint8Array | und
 function proxyToEdgeHandler(handler: EdgeHandler) {
   return async (req: ExpressRequest, res: ExpressResponse): Promise<void> => {
     try {
-      const url = new URL(req.originalUrl ?? req.url ?? '/', 'http://localhost');
+      const url = new URL(req.originalUrl ?? req.url ?? '/', `${req.protocol}://${req.get('host') ?? 'localhost'}`);
       const init: RequestInit = {
         method: req.method ?? 'GET',
         headers: httpHeadersToRecord(req.headers),
@@ -69,6 +69,7 @@ function proxyToEdgeHandler(handler: EdgeHandler) {
 }
 
 const edgeRoutes: Array<{ path: string; handler: EdgeHandler }> = [
+  { path: '/share/:slug', handler: projectShareHandler },
   { path: '/api/github/top-starred', handler: topStarredHandler },
   { path: '/api/github/translate-descriptions', handler: translateDescriptionsHandler },
 ];
@@ -138,33 +139,15 @@ async function createApp() {
     res.json({ results, errors });
   });
 
-  function projectShare(loadTemplate: (url: string) => Promise<string>): express.RequestHandler {
-    return async (req, res, next) => {
-      if (!req.query.project) return next();
-      try {
-        const url = new URL(req.originalUrl, `${req.protocol}://${req.get('host')}`);
-        const template = await loadTemplate(req.originalUrl);
-        res.type('html').send(await renderProjectShareHtml(template, url));
-      } catch (error) {
-        next(error);
-      }
-    };
-  }
-
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
-    app.get('/', projectShare(async (url) => {
-      const source = await fs.promises.readFile(path.join(__dirname, 'index.html'), 'utf8');
-      return vite.transformIndexHtml(url, source);
-    }));
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.get('/', projectShare(() => fs.promises.readFile(path.join(distDir, 'index.html'), 'utf8')));
     app.use(express.static(distDir));
     app.get('*', (_req: ExpressRequest, res: ExpressResponse) => {
       const indexFile = path.join(distDir, 'index.html');
