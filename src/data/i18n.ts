@@ -117,6 +117,12 @@ export const UI_STRINGS: Record<
       bookmarkAction: string;
     };
     detail: {
+      copyShareLink: string;
+      shareLinkCopied: string;
+      shareLinkManual: string;
+      projectLoading: string;
+      projectNotFound: string;
+      projectLookupError: string;
       close: string;
       fullscreenEnter: string;
       fullscreenExit: string;
@@ -421,6 +427,12 @@ export const UI_STRINGS: Record<
       bookmarkAction: '북마크',
     },
     detail: {
+      copyShareLink: '공유 링크 복사',
+      shareLinkCopied: '공유 링크가 복사되었습니다.',
+      shareLinkManual: '링크를 직접 복사해 주세요.',
+      projectLoading: '프로젝트를 불러오는 중입니다.',
+      projectNotFound: '프로젝트를 찾을 수 없습니다',
+      projectLookupError: '프로젝트를 불러올 수 없습니다. 페이지를 새로고침해 주세요.',
       close: '닫기',
       fullscreenEnter: '전체화면으로 보기',
       fullscreenExit: '풀스크린 종료',
@@ -725,6 +737,12 @@ export const UI_STRINGS: Record<
       bookmarkAction: 'Bookmark',
     },
     detail: {
+      copyShareLink: 'Copy share link',
+      shareLinkCopied: 'Share link copied.',
+      shareLinkManual: 'Copy the link manually.',
+      projectLoading: 'Loading project…',
+      projectNotFound: 'Project not found',
+      projectLookupError: 'Could not load the project. Refresh the page to try again.',
       close: 'Close',
       fullscreenEnter: 'View Fullscreen',
       fullscreenExit: 'Exit Fullscreen',

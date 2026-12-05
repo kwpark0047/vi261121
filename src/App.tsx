@@ -111,7 +111,7 @@ export default function App() {
   );
   const [isSyncingBatch, setIsSyncingBatch] = useState<boolean>(false);
   const [syncingProjectId, setSyncingProjectId] = useState<string | null>(null);
-  const [isLoadingCatalog] = useState<boolean>(false);
+  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   const [guestBookmarks, setGuestBookmarks] = useState<Set<string>>(() =>
     readLocalSet(STORAGE_GUEST_BOOKMARKS_KEY)
@@ -190,8 +190,14 @@ export default function App() {
 
   useEffect(() => {
     const unsubProjects = subscribeToFirestoreProjects(
-      (list) => setFirestoreProjects(list),
-      (err) => console.error('Firestore projects listener error:', err)
+      (list, fromCache) => {
+        setFirestoreProjects(list);
+        if (!fromCache) setCatalogStatus('ready');
+      },
+      (err) => {
+        console.error('Firestore projects listener error:', err);
+        setCatalogStatus('error');
+      }
     );
     return () => unsubProjects();
   }, []);
@@ -392,6 +398,12 @@ export default function App() {
   );
 
   const footerCopy = UI_STRINGS[language].footer;
+  const detailCopy = UI_STRINGS[language].detail;
+  const unresolvedProjectMessage = {
+    loading: detailCopy.projectLoading,
+    ready: detailCopy.projectNotFound,
+    error: detailCopy.projectLookupError,
+  }[catalogStatus];
 
   return (
     <ErrorBoundary>
@@ -427,6 +439,22 @@ export default function App() {
         )}
 
         <main className="flex-1">
+          {selectedSlug && !selectedProject && (
+            <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
+                <p role="status" className="text-sm font-medium text-slate-900 dark:text-white">
+                  {unresolvedProjectMessage}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedSlug(null)}
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                >
+                  {detailCopy.close}
+                </button>
+              </div>
+            </div>
+          )}
           {activePage === 'home' && (
             <Suspense fallback={null}>
               <HomePage
@@ -457,7 +485,7 @@ export default function App() {
                 language={language}
                 projects={allProjects}
                 filters={filters}
-                isLoading={isLoadingCatalog}
+                isLoading={catalogStatus === 'loading' && allProjects.length === 0}
                 likedIds={guestLikes}
                 bookmarkedIds={effectiveBookmarks}
                 onUpdateFilters={handleUpdateFilters}

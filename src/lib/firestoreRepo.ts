@@ -72,13 +72,14 @@ export async function syncSignedInUserProfile(user: User): Promise<void> {
 }
 
 export function subscribeToFirestoreProjects(
-  onData: (projects: CatalogProject[]) => void,
+  onData: (projects: CatalogProject[], fromCache: boolean) => void,
   onError?: (err: Error) => void
 ): Unsubscribe {
   const path = 'projects';
   const q = query(collection(db, 'projects'), orderBy('updatedAt', 'desc'));
   return onSnapshot(
     q,
+    { includeMetadataChanges: true },
     (snapshot) => {
       const list: CatalogProject[] = snapshot.docs.map((d) => {
         const data = d.data();
@@ -120,7 +121,7 @@ export function subscribeToFirestoreProjects(
           isCuratedSeed: false,
         };
       });
-      onData(list);
+      onData(list, snapshot.metadata.fromCache);
     },
     (error) => {
       try {
