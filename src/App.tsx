@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react';
+import { FirebaseError } from 'firebase/app';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { CURATED_SEED_PROJECTS } from './data/seedCatalog';
 import { UI_STRINGS } from './data/i18n';
@@ -259,9 +260,15 @@ export default function App() {
     try {
       await signInWithPopup(auth, googleAuthProvider);
     } catch (err) {
+      if (err instanceof FirebaseError && err.code === 'auth/unauthorized-domain') {
+        setAuthError(language === 'ko'
+          ? '현재 주소에서는 Google 로그인을 사용할 수 없습니다. 운영 사이트에서 로그인하거나 관리자에게 이 주소의 로그인을 허용해 달라고 요청해 주세요.'
+          : 'Google sign-in is unavailable on this address. Sign in on the production site or ask an administrator to authorize this address.');
+        return;
+      }
       setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed');
     }
-  }, []);
+  }, [language]);
 
   const handleSignOut = useCallback(async () => {
     await signOut(auth);
@@ -413,7 +420,7 @@ export default function App() {
 
         {authError && (
           <div className="mx-auto mt-3 max-w-7xl px-4 sm:px-6">
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
+            <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
               {authError}
             </div>
           </div>
