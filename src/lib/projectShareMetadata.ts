@@ -71,8 +71,9 @@ export async function renderProjectShareHtml(indexHtml: string, requestUrl: URL)
   if (!project) return indexHtml;
 
   const url = new URL(`/share/${slug}`, requestUrl);
-  const title = escapeHtml(project.name);
-  const description = escapeHtml(project.taglineKo.trim() || project.tagline.trim());
+  const descriptionText = project.taglineKo.trim() || project.tagline.trim();
+  const title = escapeHtml(descriptionText ? `${project.name} — ${descriptionText}` : project.name);
+  const description = escapeHtml(descriptionText);
   const imageUrl = getImageUrl(project.thumbnailUrl, url.origin);
   const image = escapeHtml(imageUrl);
   const canonical = escapeHtml(url.href);
